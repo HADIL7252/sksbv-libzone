@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Libzone — Milad Festival (Demo)</title>
+  <meta name="description" content="Libzone — Milad festival live scoreboard, teams and events.">
+  <meta name="keywords" content="Libzone, SKSBV, Milad, scoreboard, Andalus, Nawroz">
+
+  <!-- Tailwind CDN for quick styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{
+      --gold: #d4af37;
+      --accent1: #ff6b6b;
+      --accent2: #ffd166;
+      --accent3: #06d6a0;
+      --bg-grad: linear-gradient(120deg, #0f172a 0%, #0b3d91 50%, #6a11cb 100%);
+    }
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background: radial-gradient(1200px 600px at 10% 10%, rgba(255,214,10,0.06), transparent), linear-gradient(180deg,#fff 0%, #fcfcfd 100%); }
+    .glow-gold{ text-shadow: 0 2px 8px rgba(212,175,55,0.25); }
+    .card-fest{ background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,250,240,0.9)); border: 1px solid rgba(0,0,0,0.04); }
+    .btn-fest{ background: linear-gradient(90deg,var(--accent2), var(--gold)); color:#063; font-weight:600; }
+    .decor-dot{ width:10px; height:10px; border-radius:50%; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+    @media (max-width:640px){
+      .huge-title{ font-size:1.4rem; }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-gray-800">
+
+  <!-- Header -->
+  <header class="p-4 shadow-sm">
+    <div class="max-w-3xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-14 h-14 rounded-lg flex items-center justify-center bg-gradient-to-br from-green-400 to-blue-600 text-white shadow-lg">
+          <!-- Default logo (text emblem) -->
+          <div class="text-sm font-bold">Lib<span class="text-yellow-300">zone</span></div>
+        </div>
+        <div>
+          <div class="text-xl font-extrabold text-gray-900 huge-title">Libzone — Milad Festival</div>
+          <div class="text-xs text-gray-500">SKSBV • Live Scoreboard & Schedule</div>
+        </div>
+      </div>
+      <nav class="flex gap-2">
+        <button id="navHome" class="px-3 py-2 rounded-md text-sm bg-white shadow-sm">Home</button>
+        <button id="navEvents" class="px-3 py-2 rounded-md text-sm bg-white shadow-sm">Events</button>
+        <button id="navTeams" class="px-3 py-2 rounded-md text-sm bg-white shadow-sm">Teams</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto p-4">
+    <!-- Banner -->
+    <section id="pageHome">
+      <div class="card-fest rounded-xl p-4 shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-gradient-to-br text-gray-900">Welcome to <span class="glow-gold" style="color:var(--gold)">Libzone</span></h1>
+            <p class="mt-2 text-sm text-gray-600">Milad Festival — Schedule, live scores & team standings. Enjoy the celebrations!</p>
+            <div class="mt-3 flex items-center gap-3 text-sm">
+              <div class="decor-dot" style="background:var(--accent1)"></div>
+              <div class="decor-dot" style="background:var(--accent2)"></div>
+              <div class="decor-dot" style="background:var(--accent3)"></div>
+            </div>
+          </div>
+          <div class="bg-white p-3 rounded-lg shadow-sm text-center w-full sm:w-64">
+            <div class="text-xs text-gray-500">Countdown to event</div>
+            <div id="countdown" class="mt-2 text-2xl font-bold text-gray-900">--:--:--:--</div>
+            <div class="text-xs text-gray-400 mt-1">Demo date (editable)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick cards -->
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div class="p-4 rounded-lg card-fest">
+          <h3 class="font-semibold text-gray-800">Upcoming Events</h3>
+          <ul id="eventsList" class="mt-3 space-y-2 text-sm text-gray-700">
+            <!-- injected -->
+          </ul>
+        </div>
+
+        <div class="p-4 rounded-lg card-fest">
+          <h3 class="font-semibold text-gray-800">Top Teams</h3>
+          <div class="mt-3">
+            <div class="flex items-center justify-between">
+              <div class="font-medium">Team Andalus</div>
+              <div id="scoreAndalus" class="font-extrabold text-xl">10</div>
+            </div>
+            <div class="mt-2 flex items-center justify-between">
+              <div class="font-medium">Team Nawroz</div>
+              <div id="scoreNawroz" class="font-extrabold text-xl">8</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Events page -->
+    <section id="pageEvents" class="hidden mt-4">
+      <div class="card-fest p-4 rounded-lg shadow-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold">Events & Schedule</h2>
+          <div class="text-sm text-gray-500">Admin can edit</div>
+        </div>
+        <ul id="eventsListPage" class="mt-3 space-y-3"></ul>
+      </div>
+    </section>
+
+    <!-- Teams page -->
+    <section id="pageTeams" class="hidden mt-4">
+      <div class="card-fest p-4 rounded-lg shadow-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold">Teams & Scoreboard</h2>
+          <div class="text-sm text-gray-500">Use + / - to update points (demo)</div>
+        </div>
+
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+          <div class="p-4 rounded-lg border">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-sm text-gray-500">Team</div>
+                <div class="text-lg font-bold">Andalus</div>
+              </div>
+              <div class="text-right">
+                <div id="scoreA" class="text-2xl font-extrabold">10</div>
+                <div class="text-xs text-gray-500">points</div>
+              </div>
+            </div>
+            <div class="mt-3 flex gap-2">
+              <button data-team="Andalus" class="scoreDec px-3 py-1 rounded bg-gray-100">-</button>
+              <button data-team="Andalus" class="scoreInc px-3 py-1 rounded bg-gradient-to-r from-yellow-300 to-yellow-500">+</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg border">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-sm text-gray-500">Team</div>
+                <div class="text-lg font-bold">Nawroz</div>
+              </div>
+              <div class="text-right">
+                <div id="scoreN" class="text-2xl font-extrabold">8</div>
+                <div class="text-xs text-gray-500">points</div>
+              </div>
+            </div>
+            <div class="mt-3 flex gap-2">
+              <button data-team="Nawroz" class="scoreDec px-3 py-1 rounded bg-gray-100">-</button>
+              <button data-team="Nawroz" class="scoreInc px-3 py-1 rounded bg-gradient-to-r from-green-300 to-green-500">+</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-6 py-4">
+    <div class="max-w-3xl mx-auto text-center text-xs text-gray-500">
+      SKSBV • Libzone • Demo — Editable later with Google Sheets or Firebase.
+    </div>
+  </footer>
+
+  <!-- Modal simple -->
+  <div id="modal" class="fixed inset-0 hidden items-center justify-center bg-black/40 p-4">
+    <div class="bg-white rounded-lg w-full max-w-lg p-4">
+      <h3 id="modalTitle" class="font-semibold">Edit</h3>
+      <input id="modalInputTitle" class="mt-2 block w-full border rounded px-3 py-2" placeholder="Title (e.g. Quran Recitation)"/>
+      <input id="modalInputDetails" class="mt-2 block w-full border rounded px-3 py-2" placeholder="Time • Venue (e.g. 10:00 AM • Main Hall)"/>
+      <div class="mt-3 flex justify-end gap-2">
+        <button id="modalCancel" class="px-3 py-1 rounded bg-gray-100">Cancel</button>
+        <button id="modalSave" class="px-3 py-1 rounded btn-fest">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Demo state stored in localStorage for easy edits later
+    const STORAGE_KEY = "libzone_festival_v1";
+    const defaultState = {
+      countdownDate: "2025-12-01T18:00:00+05:30",
+      events: [
+        { id:1, title:"Quran Recitation", time:"10:00 AM", venue:"Main Hall" },
+        { id:2, title:"Malayalam Poetry", time:"10:40 AM", venue:"Main Hall" },
+        { id:3, title:"Speech Contest", time:"11:20 AM", venue:"Auditorium" }
+      ],
+      teams: { Andalus: {points:10}, Nawroz:{points:8} }
+    };
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState;
+    function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    // Navigation
+    const pageHome = document.getElementById("pageHome");
+    const pageEvents = document.getElementById("pageEvents");
+    const pageTeams = document.getElementById("pageTeams");
+    document.getElementById("navHome").onclick = ()=> showPage("home");
+    document.getElementById("navEvents").onclick = ()=> showPage("events");
+    document.getElementById("navTeams").onclick = ()=> showPage("teams");
+    function showPage(p){
+      pageHome.classList.add("hidden");
+      pageEvents.classList.add("hidden");
+      pageTeams.classList.add("hidden");
+      if(p==="home") pageHome.classList.remove("hidden");
+      if(p==="events") pageEvents.classList.remove("hidden");
+      if(p==="teams") pageTeams.classList.remove("hidden");
+      if(p==="events") renderEventsPage();
+    }
+
+    // Render events in quick list and page
+    function renderEvents(){
+      const ul = document.getElementById("eventsList");
+      ul.innerHTML = "";
+      state.events.forEach(ev=>{
+        const li = document.createElement("li");
+        li.className = "flex items-center justify-between";
+        li.innerHTML = `<div><div class="font-medium text-gray-800">${ev.title}</div><div class="text-xs text-gray-500">${ev.time} • ${ev.venue}</div></div>`;
+        ul.appendChild(li);
+      });
+    }
+    function renderEventsPage(){
+      const ul = document.getElementById("eventsListPage");
+      ul.innerHTML = "";
+      state.events.forEach(ev=>{
+        const li = document.createElement("li");
+        li.className = "p-3 rounded border flex items-center justify-between";
+        li.innerHTML = `<div><div class="font-semibold text-gray-800">${ev.title}</div><div class="text-xs text-gray-500">${ev.time} • ${ev.venue}</div></div><div><button data-id="${ev.id}" class="editEvent px-3 py-1 rounded bg-yellow-100 text-sm">Edit</button> <button data-id="${ev.id}" class="delEvent px-3 py-1 rounded bg-gray-100 text-sm">Delete</button></div>`;
+        ul.appendChild(li);
+      });
+      document.querySelectorAll(".editEvent").forEach(b=> b.onclick = (e)=> openModal("Edit Event", Number(e.target.dataset.id)));
+      document.querySelectorAll(".delEvent").forEach(b=> b.onclick = (e)=> { state.events = state.events.filter(x=>x.id!==Number(e.target.dataset.id)); saveState(); renderEvents(); renderEventsPage(); });
+    }
+
+    // Scores
+    function renderScores(){
+      document.getElementById("scoreAndalus").innerText = state.teams.Andalus.points;
+      document.getElementById("scoreNawroz").innerText = state.teams.Nawroz.points;
+      document.getElementById("scoreA").innerText = state.teams.Andalus.points;
+      document.getElementById("scoreN").innerText = state.teams.Nawroz.points;
+    }
+    document.querySelectorAll(".scoreInc").forEach(b=> b.onclick = ()=> { const t=b.dataset.team; state.teams[t].points++; saveState(); renderScores(); });
+    document.querySelectorAll(".scoreDec").forEach(b=> b.onclick = ()=> { const t=b.dataset.team; state.teams[t].points = Math.max(0,state.teams[t].points-1); saveState(); renderScores(); });
+
+    // Modal
+    const modal = document.getElementById("modal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalInputTitle = document.getElementById("modalInputTitle");
+    const modalInputDetails = document.getElementById("modalInputDetails");
+    let editingId = null;
+    function openModal(title, id=null){
+      modalTitle.innerText = title;
+      editingId = id;
+      if(id){
+        const ev = state.events.find(x=>x.id===id);
+        modalInputTitle.value = ev.title;
+        modalInputDetails.value = ev.time + " • " + ev.venue;
+      } else {
+        modalInputTitle.value = "";
+        modalInputDetails.value = "";
+      }
+      modal.classList.remove("hidden");
+      modal.style.display = "flex";
+    }
+    document.getElementById("modalCancel").onclick = ()=> { modal.classList.add("hidden"); modal.style.display="none"; };
+    document.getElementById("modalSave").onclick = ()=>{
+      const t = modalInputTitle.value.trim();
+      const d = modalInputDetails.value.trim();
+      if(!t){ alert("Enter title"); return; }
+      if(editingId){
+        const ev = state.events.find(x=>x.id===editingId);
+        ev.title = t;
+        if(d.includes("•")){ const parts=d.split("•").map(s=>s.trim()); ev.time=parts[0]; ev.venue=parts[1]||ev.venue; } else ev.time=d||ev.time;
+      } else {
+        const nid = Date.now();
+        let time=d, venue="";
+        if(d.includes("•")){ const parts=d.split("•").map(s=>s.trim()); time=parts[0]; venue=parts[1]||""; }
+        state.events.push({ id:nid, title:t, time:time, venue:venue });
+      }
+      saveState(); renderEvents(); renderEventsPage();
+      modal.classList.add("hidden"); modal.style.display="none";
+    };
+
+    // Quick add button on home: click anywhere on events to add
+    // Countdown
+    function updateCountdown(){
+      const target = new Date(state.countdownDate);
+      const now = new Date();
+      let diff = target - now;
+      const el = document.getElementById("countdown");
+      if(diff <= 0){ el.innerText = "Event started"; return; }
+      const days = Math.floor(diff/(1000*60*60*24));
+      diff -= days*(1000*60*60*24);
+      const hours = Math.floor(diff/(1000*60*60));
+      diff -= hours*(1000*60*60);
+      const mins = Math.floor(diff/(1000*60));
+      diff -= mins*(1000*60);
+      const secs = Math.floor(diff/1000);
+      el.innerText = `${days}d ${String(hours).padStart(2,'0')}h:${String(mins).padStart(2,'0')}m:${String(secs).padStart(2,'0')}s`;
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // init
+    renderEvents();
+    renderScores();
+    showPage("home");
+
+    // small helper: allow tapping header events area to open add modal
+    document.querySelector("#pageHome .card-fest")?.addEventListener("dblclick", ()=> openModal("Add Event"));
+
+  </script>
+</body>
+</html>
